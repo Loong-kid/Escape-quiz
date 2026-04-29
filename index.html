@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>방탈출 퀴즈</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #111827;
+            color: #e0e0e0;
+            font-family: 'Courier New', monospace;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            background: #1f2937;
+            border: 2px solid #d97706;
+            border-radius: 16px;
+            padding: 48px 40px;
+            max-width: 480px;
+            width: 90%;
+            box-shadow: 0 0 40px rgba(217, 119, 6, 0.25);
+            text-align: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .puzzle-label {
+            color: #d97706;
+            font-size: 12px;
+            letter-spacing: 4px;
+            margin-bottom: 24px;
+        }
+
+        .puzzle-title {
+            font-size: 18px;
+            color: #9ca3af;
+            margin-bottom: 32px;
+        }
+
+        .equations {
+            list-style: none;
+            display: inline-block;
+            text-align: left;
+            margin-bottom: 36px;
+        }
+
+        .equations li {
+            font-size: 22px;
+            padding: 6px 0;
+            color: #d1d5db;
+        }
+
+        .equations .question {
+            color: #fbbf24;
+            font-weight: bold;
+        }
+
+        .answer-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        input[type="text"] {
+            background: #111827;
+            border: 2px solid #d97706;
+            color: #fff;
+            font-size: 22px;
+            padding: 10px 0;
+            border-radius: 8px;
+            width: 90px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            outline: none;
+            transition: box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus {
+            box-shadow: 0 0 12px rgba(217, 119, 6, 0.5);
+        }
+
+        button {
+            background: #d97706;
+            color: #111827;
+            border: none;
+            padding: 12px 24px;
+            font-size: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:hover  { background: #f59e0b; }
+        button:active { transform: scale(0.97); }
+
+        .message {
+            font-size: 15px;
+            min-height: 22px;
+            transition: color 0.2s;
+        }
+        .message.wrong   { color: #f87171; }
+        .message.correct { color: #4ade80; }
+
+        /* 정답 화면 */
+        .success-card {
+            background: #1f2937;
+            border: 2px solid #4ade80;
+            border-radius: 16px;
+            padding: 60px 40px;
+            max-width: 480px;
+            width: 90%;
+            box-shadow: 0 0 40px rgba(74, 222, 128, 0.2);
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .success-card .icon  { font-size: 56px; margin-bottom: 16px; }
+        .success-card h2     { font-size: 36px; color: #4ade80; margin-bottom: 12px; }
+        .success-card p      { color: #9ca3af; margin-bottom: 32px; font-size: 15px; }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .btn-primary { background: #4ade80; }
+        .btn-primary:hover { background: #86efac; }
+
+        .btn-back {
+            background: transparent;
+            border: 2px solid #6b7280;
+            color: #9ca3af;
+            padding: 10px 20px;
+        }
+        .btn-back:hover { background: #374151; color: #e0e0e0; }
+    </style>
+</head>
+<body>
+
+    <!-- 1번 퀴즈 화면 -->
+    <div class="card" id="quizCard">
+        <div class="puzzle-label">PUZZLE  #1</div>
+        <div class="puzzle-title">패턴을 찾아라</div>
+
+        <ul class="equations">
+            <li>4 + 4 = 9</li>
+            <li>5 + 5 = 10</li>
+            <li>7 + 7 = 12</li>
+            <li class="question">8 + 8 = ?</li>
+        </ul>
+
+        <div class="answer-row">
+            <input type="text" id="answerInput" placeholder="?" maxlength="6" autofocus>
+            <button onclick="checkAnswer()">확인</button>
+        </div>
+
+        <div class="message" id="message"></div>
+    </div>
+
+    <!-- 1번 정답 화면 -->
+    <div class="success-card" id="successCard">
+        <div class="icon">🔓</div>
+        <h2>정답!</h2>
+        <p>자물쇠가 열렸다...</p>
+        <div class="btn-row">
+            <button class="btn-back" onclick="goBack()">← 이전 문제</button>
+            <button class="btn-primary" onclick="nextPuzzle()">다음 문제 →</button>
+        </div>
+    </div>
+
+    <!-- 2번 퀴즈 화면 -->
+    <div class="card" id="quizCard2" style="display:none;">
+        <div class="puzzle-label">PUZZLE  #2</div>
+        <div class="puzzle-title">다음에 올 숫자는?</div>
+
+        <ul class="equations">
+            <li>1, 1, 2, 4, 7, 13, 24, 44, <span class="question">?</span></li>
+        </ul>
+
+        <div class="answer-row">
+            <input type="text" id="answerInput2" placeholder="?" maxlength="6">
+            <button onclick="checkAnswer2()">확인</button>
+        </div>
+
+        <div class="message" id="message2"></div>
+    </div>
+
+    <!-- 2번 정답 화면 -->
+    <div class="success-card" id="successCard2">
+        <div class="icon">🔓</div>
+        <h2>정답!</h2>
+        <p>또 하나의 자물쇠가 열렸다...</p>
+        <div class="btn-row">
+            <button class="btn-back" onclick="goBack2()">← 이전 문제</button>
+            <button class="btn-primary" onclick="nextPuzzle2()">다음 문제 →</button>
+        </div>
+    </div>
+
+    <script>
+        const ANSWER = "13";
+
+        document.getElementById("answerInput").addEventListener("keydown", function (e) {
+            if (e.key === "Enter") checkAnswer();
+        });
+
+        function checkAnswer() {
+            const input = document.getElementById("answerInput").value.trim();
+            const msg   = document.getElementById("message");
+
+            if (input === ANSWER) {
+                document.getElementById("quizCard").style.display    = "none";
+                document.getElementById("successCard").style.display = "block";
+            } else {
+                msg.textContent = "틀렸습니다. 다시 시도하세요.";
+                msg.className   = "message wrong";
+                document.getElementById("answerInput").value = "";
+                document.getElementById("answerInput").focus();
+            }
+        }
+
+        function goBack() {
+            document.getElementById("successCard").style.display = "none";
+            document.getElementById("quizCard").style.display    = "block";
+            document.getElementById("answerInput").value = "";
+            document.getElementById("message").textContent = "";
+            document.getElementById("answerInput").focus();
+        }
+
+        function nextPuzzle() {
+            document.getElementById("successCard").style.display = "none";
+            document.getElementById("quizCard2").style.display   = "block";
+            document.getElementById("answerInput2").focus();
+        }
+
+        // --- 2번 문제 ---
+        const ANSWER2 = "81";
+
+        document.getElementById("answerInput2").addEventListener("keydown", function (e) {
+            if (e.key === "Enter") checkAnswer2();
+        });
+
+        function checkAnswer2() {
+            const input = document.getElementById("answerInput2").value.trim();
+            const msg   = document.getElementById("message2");
+
+            if (input === ANSWER2) {
+                document.getElementById("quizCard2").style.display    = "none";
+                document.getElementById("successCard2").style.display = "block";
+            } else {
+                msg.textContent = "틀렸습니다. 다시 시도하세요.";
+                msg.className   = "message wrong";
+                document.getElementById("answerInput2").value = "";
+                document.getElementById("answerInput2").focus();
+            }
+        }
+
+        function goBack2() {
+            document.getElementById("successCard2").style.display = "none";
+            document.getElementById("quizCard2").style.display    = "block";
+            document.getElementById("answerInput2").value = "";
+            document.getElementById("message2").textContent = "";
+            document.getElementById("answerInput2").focus();
+        }
+
+        function nextPuzzle2() {
+            // 3번 문제 추가 시 여기에 연결
+            alert("다음 문제가 아직 없어요!");
+        }
+    </script>
+
+</body>
+</html>
